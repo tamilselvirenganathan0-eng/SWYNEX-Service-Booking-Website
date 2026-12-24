@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SWYNEX - Your trusted service booking platform. Discover, schedule, and manage your services easily.">
+    <title>SWYNEX | Service Booking Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <a href="#home">
+                <img src="logo.png" alt="SWYNEX Logo">
+            </a>
+        </div>
+
+        <nav aria-label="Main Navigation">
+            <a href="#home">Home</a>
+            <a href="#services">Services</a>
+            <a href="#booking">Book Now</a>
+            <a href="#my-bookings">My Bookings</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+            <a href="#login">Login</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home">
+            <div class="hero-content">
+                <h1>Welcome to SWYNEX</h1>
+                <h2>Your Trusted Service Booking Platform</h2>
+                <p>Discover and book professional services with ease. Save time, explore available options, and schedule your preferred services conveniently with SWYNEX.</p>
+                <a href="#services" class="btn">Explore Services</a>
+                <a href="#booking" class="btn">Book Now</a>
+            </div>
+        </section>
+
+        <section id="services">
+            <h2>Our Services</h2>
+            <p>Explore a wide range of professional services designed to make your everyday tasks easier. Check service details, pricing, duration, and available time slots before making your booking.</p>
+            <div class="service-container" id="service-list"></div>
+        </section>
+
+        <section id="booking">
+            <h2>Book Your Service</h2>
+            <p>Ready to book your preferred service? Complete the details below to schedule your booking with SWYNEX.</p>
+
+            <form id="booking-form">
+                <div class="form-group">
+                    <label for="customer-name">Customer Name</label>
+                    <input type="text" id="customer-name" name="customerName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customer-email">Email Address</label>
+                    <input type="email" id="customer-email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customer-phone">Phone Number</label>
+                    <input type="tel" id="customer-phone" name="phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="service-selection">Select Service</label>
+                    <select id="service-selection" name="service" required>
+                        <option value="">Choose a Service</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="booking-date">Booking Date</label>
+                    <input type="date" id="booking-date" name="bookingDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time-slot">Available Time Slot</label>
+                    <select id="time-slot" name="timeSlot" required>
+                        <option value="">Select a Time Slot</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="special-requests">Special Requests (Optional)</label>
+                    <textarea id="special-requests" name="specialRequests" rows="4"></textarea>
+                </div>
+
+                <button type="submit">Confirm Booking</button>
+            </form>
+        </section>
+
+        <section id="about">
+            <h2>About SWYNEX</h2>
+            <p>SWYNEX is a convenient online service booking platform designed to connect customers with the services they need. Our goal is to make service discovery and booking simple, quick, and accessible.</p>
+
+            <div class="about-content">
+                <div class="about-card">
+                    <h3>Our Mission</h3>
+                    <p>To simplify the service booking process by providing a convenient and reliable platform for customers.</p>
+                </div>
+
+                <div class="about-card">
+                    <h3>Our Vision</h3>
+                    <p>To become a trusted platform that makes everyday service booking easier for everyone.</p>
+                </div>
+
+                <div class="about-card">
+                    <h3>Why Choose SWYNEX?</h3>
+                    <ul>
+                        <li>Easy Service Booking</li>
+                        <li>Transparent Pricing</li>
+                        <li>Convenient Time Slots</li>
+                        <li>Simple Booking Process</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2>Contact Us</h2>
+            <p>Have questions or need assistance? Get in touch with the SWYNEX team. We are happy to help!</p>
+
+            <div class="contact-information">
+                <h3>Contact Information</h3>
+                <p>Email: [Your Official Email]</p>
+                <p>Phone: [Your Official Phone Number]</p>
+                <p>Address: [Your Official Address]</p>
+            </div>
+
+            <form id="contact-form">
+                <div class="form-group">
+                    <label for="contact-name">Full Name</label>
+                    <input type="text" id="contact-name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact-email">Email Address</label>
+                    <input type="email" id="contact-email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact-subject">Subject</label>
+                    <input type="text" id="contact-subject" name="subject" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact-message">Your Message</label>
+                    <textarea id="contact-message" name="message" rows="5" required></textarea>
+                </div>
+
+                <button type="submit">Send Message</button>
+            </form>
+        </section>
+
+        <section id="login">
+            <h2>Welcome Back!</h2>
+            <p>Log in to your SWYNEX account to manage your bookings, explore services, and enjoy a seamless experience.</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember Me</label>
+                </div>
+
+                <a href="#forgot-password">Forgot Password?</a>
+                <button type="submit">Login</button>
+            </form>
+
+            <p>Don't have an account? <a href="#signup">Sign Up</a></p>
+        </section>
+
+        <section id="signup">
+            <h2>Create Your Account</h2>
+            <p>Join SWYNEX and book your preferred services with ease.</p>
+
+            <form id="signup-form">
+                <div class="form-group">
+                    <label for="signup-name">Full Name</label>
+                    <input type="text" id="signup-name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-phone">Phone Number</label>
+                    <input type="tel" id="signup-phone" name="phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" name="confirmPassword" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="checkbox" id="terms-conditions" name="terms" required>
+                    <label for="terms-conditions">I agree to the Terms and Conditions</label>
+                </div>
+
+                <button type="submit">Create Account</button>
+            </form>
+
+            <p>Already have an account? <a href="#login">Login</a></p>
+        </section>
+
+        <section id="my-bookings">
+            <h2>My Bookings</h2>
+            <p>View and manage your service bookings in one place. Check your booking details, scheduled dates, and booking status.</p>
+
+            <div class="booking-container" id="booking-list"></div>
+
+            <p>Your booking details will appear here after confirming a service booking.</p>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h2>SWYNEX</h2>
+                <p>Your Trusted Service Booking Platform.</p>
+            </div>
+
+            <div class="footer-links">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#booking">Book Now</a></li>
+                    <li><a href="#my-bookings">My Bookings</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h3>Contact Us</h3>
+                <p>Email:tamilselvirenganathan0@gmail.com</p>
+                <p>Phone:1234567890</p>
+            </div>
+
+            <div class="footer-social">
+                <h3>Follow Us</h3>
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 SWYNEX. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
