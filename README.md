@@ -49,8 +49,6 @@ SWYNEX-Service-Booking-Website/
   - mock-input.json
 - README.md
 
-*Note: The folder structure above describes the intended organization. Update filenames or locations if your actual project differs.*
-
 ## 5. Setup and Execution Instructions
 
 1. Install Visual Studio Code.
