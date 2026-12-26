@@ -101,9 +101,10 @@ The following test cases are designed to verify the website functionality.
 
 Add screenshots of the actual test results below:
 
-- T1 – `evidence/T1-empty-booking.png`
-- T2 – `evidence/T2-service-data.png`
-- T3 – `evidence/T3-successful-booking.png`
+### Evidence
+- **T1:** `t1_validation (1).png` – `t1_validation (4).png`
+- **T2:** `t2_validation (1).png` – `t2_validation (5).png`
+- **T3:** `t3_validation(1).png` – `t3_validation(3).png`
 
 The screenshots must be captured after executing the tests. Update the observed results and status based on actual evidence.
 
