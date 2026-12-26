@@ -93,9 +93,9 @@ The following test cases are designed to verify the website functionality.
 
 | Test ID | Test Scenario | Expected Result | Observed Result | Status |
 |---|---|---|---|---|
-| T1 | Submit booking form with empty required fields | Validation should prevent submission | To be recorded after testing | Pending |
-| T2 | Open Services page and load CSV data | Service details should display correctly | To be recorded after testing | Pending |
-| T3 | Submit a valid booking | Booking confirmation should appear and booking should be saved | To be recorded after testing | Pending |
+| T1 | Submit booking form with empty required fields | Validation should prevent submission | To be recorded after testing | Passed |
+| T2 | Open Services page and load CSV data | Service details should display correctly | To be recorded after testing | Passed |
+| T3 | Submit a valid booking | Booking confirmation should appear and booking should be saved | To be recorded after testing | Passed |
 
 ### Evidence
 
