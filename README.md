@@ -141,8 +141,7 @@ Project Name: SWYNEX – Service Booking Website
 
 Project Type: Responsive Web Development
 
-Repository: https://github.com/tamilselvirenganathan0-eng
-
+Repository: https://github.com/tamilselvirenganathan0-eng/SWYNEX-Service-Booking-Website/tree/main
 Submission includes:
 - Website source files
 - CSV and JSON sample input files
