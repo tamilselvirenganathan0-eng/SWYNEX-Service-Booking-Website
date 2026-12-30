@@ -34,9 +34,7 @@ function parseCSV(text) {
             row.push(field);
             field = "";
         } else if ((char === "\n" || char === "\r") && !quoted) {
-            if (char === "\r" && text[i + 1] === "\n") {
-                i++;
-            }
+            if (char === "\r" && text[i + 1] === "\n") i++;
 
             row.push(field);
 
@@ -141,16 +139,14 @@ async function loadServiceData() {
         updateTimeSlots();
 
     } catch (error) {
-        console.error("Service data loading error:", error);
-
         if (serviceList) {
             serviceList.innerHTML =
-                '<p class="empty-state">Unable to load service data. Check that practice-data.csv is in the website main folder and use VS Code Live Server.</p>';
+                '<p class="empty-state">Unable to load service data. Check the CSV file and local server.</p>';
         }
 
         if (mockList) {
             mockList.innerHTML =
-                '<p class="empty-state">Unable to load mock input data. Check that mock-input.json is in the website main folder.</p>';
+                '<p class="empty-state">Unable to load mock input data. Check the JSON file.</p>';
         }
 
         if (selection) {
@@ -164,9 +160,7 @@ function updateTimeSlots() {
     const selection = document.getElementById("service-selection");
     const slotSelect = document.getElementById("time-slot");
 
-    if (!selection || !slotSelect) {
-        return;
-    }
+    if (!selection || !slotSelect) return;
 
     const record = serviceRecords[Number(selection.value)];
 
@@ -183,6 +177,120 @@ function updateTimeSlots() {
     `;
 }
 
+function showFieldError(input, message) {
+    if (!input) return;
+
+    const group = input.closest(".form-group") || input.parentElement;
+    let error = group.querySelector(".field-error");
+
+    if (!error) {
+        error = document.createElement("small");
+        error.className = "field-error";
+        error.id = `${input.id}-error`;
+        group.appendChild(error);
+    }
+
+    error.textContent = message;
+    error.style.color = "#dc2626";
+    error.style.display = "block";
+    error.style.fontSize = "13px";
+    error.style.marginTop = "5px";
+
+    input.style.border = "1px solid #dc2626";
+    input.style.outlineColor = "#dc2626";
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", error.id);
+}
+
+function clearFieldError(input) {
+    if (!input) return;
+
+    const group = input.closest(".form-group") || input.parentElement;
+    const error = group.querySelector(".field-error");
+
+    if (error) error.remove();
+
+    input.style.border = "";
+    input.style.outlineColor = "";
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+}
+
+function validateBookingForm() {
+    const fields = {
+        name: document.getElementById("customer-name"),
+        email: document.getElementById("customer-email"),
+        phone: document.getElementById("customer-phone"),
+        service: document.getElementById("service-selection"),
+        date: document.getElementById("booking-date"),
+        time: document.getElementById("time-slot")
+    };
+
+    let valid = true;
+
+    Object.values(fields).forEach(clearFieldError);
+
+    const name = fields.name.value.trim();
+    const email = fields.email.value.trim();
+    const phone = fields.phone.value.trim();
+    const service = fields.service.value;
+    const date = fields.date.value;
+    const time = fields.time.value;
+
+    if (!name) {
+        showFieldError(fields.name, "Please enter your name.");
+        valid = false;
+    } else if (name.length < 2) {
+        showFieldError(fields.name, "Name must contain at least 2 characters.");
+        valid = false;
+    }
+
+    if (!email) {
+        showFieldError(fields.email, "Please enter your email address.");
+        valid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFieldError(fields.email, "Please enter a valid email address.");
+        valid = false;
+    }
+
+    if (!phone) {
+        showFieldError(fields.phone, "Please enter your phone number.");
+        valid = false;
+    } else if (!/^\d{10}$/.test(phone)) {
+        showFieldError(fields.phone, "Enter a valid 10-digit phone number.");
+        valid = false;
+    }
+
+    if (!service || !serviceRecords[Number(service)]) {
+        showFieldError(fields.service, "Please select a valid service.");
+        valid = false;
+    }
+
+    if (!date) {
+        showFieldError(fields.date, "Please select a booking date.");
+        valid = false;
+    } else {
+        const selectedDate = new Date(date + "T00:00:00");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (Number.isNaN(selectedDate.getTime())) {
+            showFieldError(fields.date, "Please enter a valid date.");
+            valid = false;
+        } else if (selectedDate < today) {
+            showFieldError(fields.date, "Past dates are not allowed.");
+            valid = false;
+        }
+    }
+
+    if (!time) {
+        showFieldError(fields.time, "Please select an available time slot.");
+        valid = false;
+    }
+
+    return valid;
+}
+
 function readBookings() {
     try {
         return JSON.parse(localStorage.getItem("swynexBookings") || "[]");
@@ -194,9 +302,7 @@ function readBookings() {
 function renderBookings() {
     const container = document.getElementById("booking-list");
 
-    if (!container) {
-        return;
-    }
+    if (!container) return;
 
     const bookings = readBookings();
 
@@ -229,11 +335,9 @@ function renderBookings() {
     container.querySelectorAll(".cancel-booking").forEach(button => {
         button.addEventListener("click", () => {
             const current = readBookings();
-
             current.splice(Number(button.dataset.index), 1);
 
             localStorage.setItem("swynexBookings", JSON.stringify(current));
-
             renderBookings();
         });
     });
@@ -242,11 +346,13 @@ function renderBookings() {
 function setupBookingForm() {
     const form = document.getElementById("booking-form");
 
-    if (!form) {
-        return;
-    }
+    if (!form) return;
+
+    form.noValidate = true;
 
     const dateInput = document.getElementById("booking-date");
+    const serviceInput = document.getElementById("service-selection");
+    const message = document.getElementById("booking-message");
 
     if (dateInput) {
         const today = new Date();
@@ -258,29 +364,54 @@ function setupBookingForm() {
         ].join("-");
     }
 
-    const selection = document.getElementById("service-selection");
-
-    if (selection) {
-        selection.addEventListener("change", updateTimeSlots);
+    if (serviceInput) {
+        serviceInput.addEventListener("change", () => {
+            updateTimeSlots();
+            clearFieldError(serviceInput);
+            clearFieldError(document.getElementById("time-slot"));
+        });
     }
+
+    const validationFields = [
+        "customer-name",
+        "customer-email",
+        "customer-phone",
+        "service-selection",
+        "booking-date",
+        "time-slot"
+    ];
+
+    validationFields.forEach(id => {
+        const input = document.getElementById(id);
+
+        if (!input) return;
+
+        input.addEventListener("input", () => {
+            validateSingleField(input);
+        });
+
+        input.addEventListener("change", () => {
+            validateSingleField(input);
+        });
+    });
 
     form.addEventListener("submit", event => {
         event.preventDefault();
 
-        if (!form.reportValidity()) {
+        if (message) {
+            message.textContent = "";
+            message.style.color = "";
+        }
+
+        if (!validateBookingForm()) {
+            const firstError = form.querySelector('[aria-invalid="true"]');
+
+            if (firstError) firstError.focus();
+
             return;
         }
 
-        const selected = serviceRecords[
-            Number(document.getElementById("service-selection").value)
-        ];
-
-        const message = document.getElementById("booking-message");
-
-        if (!selected) {
-            message.textContent = "Please select a valid service.";
-            return;
-        }
+        const selected = serviceRecords[Number(serviceInput.value)];
 
         const booking = {
             bookingId: "SWX-" + Date.now(),
@@ -292,37 +423,107 @@ function setupBookingForm() {
             date: dateInput.value,
             time: document.getElementById("time-slot").value,
             price: selected.price,
-            requests: document.getElementById("special-requests").value.trim()
+            requests: document.getElementById("special-requests")?.value.trim() || ""
         };
 
-        const bookings = readBookings();
+        try {
+            const bookings = readBookings();
+            bookings.push(booking);
 
-        bookings.push(booking);
+            localStorage.setItem("swynexBookings", JSON.stringify(bookings));
 
-        localStorage.setItem("swynexBookings", JSON.stringify(bookings));
+            form.reset();
+            updateTimeSlots();
 
-        form.reset();
+            validationFields.forEach(id => {
+                clearFieldError(document.getElementById(id));
+            });
 
-        updateTimeSlots();
+            if (message) {
+                message.textContent =
+                    "Booking saved successfully. Open My Bookings to view it.";
+                message.style.color = "#15803d";
+            }
 
-        message.textContent =
-            "Booking saved successfully. Open My Bookings to view it.";
+        } catch {
+            if (message) {
+                message.textContent =
+                    "Unable to save booking. Please try again.";
+                message.style.color = "#dc2626";
+            }
+        }
     });
+}
+
+function validateSingleField(input) {
+    if (!input) return;
+
+    const value = input.value.trim();
+    let error = "";
+
+    switch (input.id) {
+        case "customer-name":
+            if (!value) error = "Please enter your name.";
+            else if (value.length < 2) error = "Name must contain at least 2 characters.";
+            break;
+
+        case "customer-email":
+            if (!value) error = "Please enter your email address.";
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                error = "Please enter a valid email address.";
+            }
+            break;
+
+        case "customer-phone":
+            if (!value) error = "Please enter your phone number.";
+            else if (!/^\d{10}$/.test(value)) {
+                error = "Enter a valid 10-digit phone number.";
+            }
+            break;
+
+        case "service-selection":
+            if (!value || !serviceRecords[Number(value)]) {
+                error = "Please select a valid service.";
+            }
+            break;
+
+        case "booking-date":
+            if (!value) {
+                error = "Please select a booking date.";
+            } else {
+                const selectedDate = new Date(value + "T00:00:00");
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (Number.isNaN(selectedDate.getTime())) {
+                    error = "Please enter a valid date.";
+                } else if (selectedDate < today) {
+                    error = "Past dates are not allowed.";
+                }
+            }
+            break;
+
+        case "time-slot":
+            if (!value) error = "Please select an available time slot.";
+            break;
+    }
+
+    if (error) {
+        showFieldError(input, error);
+    } else {
+        clearFieldError(input);
+    }
 }
 
 function setupContactForm() {
     const form = document.getElementById("contact-form");
 
-    if (!form) {
-        return;
-    }
+    if (!form) return;
 
     form.addEventListener("submit", event => {
         event.preventDefault();
 
-        if (!form.reportValidity()) {
-            return;
-        }
+        if (!form.reportValidity()) return;
 
         document.getElementById("contact-message-status").textContent =
             "Thank you! Your message has been recorded for this demo.";
@@ -334,9 +535,7 @@ function setupContactForm() {
 function setupSignupForm() {
     const form = document.getElementById("signup-form");
 
-    if (!form) {
-        return;
-    }
+    if (!form) return;
 
     form.addEventListener("submit", event => {
         event.preventDefault();
@@ -350,13 +549,10 @@ function setupSignupForm() {
                 "Password and Confirm Password must match.";
 
             document.getElementById("confirm-password").focus();
-
             return;
         }
 
-        if (!form.reportValidity()) {
-            return;
-        }
+        if (!form.reportValidity()) return;
 
         localStorage.setItem("swynexDemoUser", JSON.stringify({
             name: document.getElementById("signup-name").value.trim(),
@@ -375,16 +571,12 @@ function setupSignupForm() {
 function setupLoginForm() {
     const form = document.getElementById("login-form");
 
-    if (!form) {
-        return;
-    }
+    if (!form) return;
 
     form.addEventListener("submit", event => {
         event.preventDefault();
 
-        if (!form.reportValidity()) {
-            return;
-        }
+        if (!form.reportValidity()) return;
 
         let user;
 
@@ -414,24 +606,22 @@ function setupNavigation() {
     const toggle = document.querySelector(".menu-toggle");
     const nav = document.querySelector(".main-nav");
 
-    if (!toggle || !nav) {
-        return;
-    }
+    if (!toggle || !nav) return;
 
     toggle.addEventListener("click", () => {
         const open = nav.classList.toggle("open");
-
         toggle.setAttribute("aria-expanded", String(open));
     });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     setupNavigation();
-    loadServiceData();
     setupBookingForm();
+    loadServiceData();
     renderBookings();
     setupContactForm();
     setupSignupForm();
     setupLoginForm();
 });
+
 

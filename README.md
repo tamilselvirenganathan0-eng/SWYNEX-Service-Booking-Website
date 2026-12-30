@@ -12,7 +12,7 @@ The website provides service listings, booking forms, user login and signup page
 - Display service information from CSV data.
 - Load sample input data from a JSON file.
 - Provide a service booking form.
-- Implement basic form validation.
+- Implement form validation with individual error messages.
 - Allow users to view and manage their bookings.
 - Provide an accessible and user-friendly interface.
 
@@ -48,6 +48,7 @@ SWYNEX-Service-Booking-Website/
   - practice-data.csv
   - mock-input.json
 - README.md
+- Screenshots/
 
 ## 5. Setup and Execution Instructions
 
@@ -89,24 +90,21 @@ No real customer or student records should be included in the submitted sample d
 
 ## 8. Validation Test Cases
 
-The following test cases are designed to verify the website functionality.
+The booking form was tested using the following test cases to verify successful submission and input validation.
 
 | Test ID | Test Scenario | Expected Result | Observed Result | Status |
 |---|---|---|---|---|
-| T1 | Submit booking form with empty required fields | Validation should prevent submission | To be recorded after testing | Passed |
-| T2 | Open Services page and load CSV data | Service details should display correctly | To be recorded after testing | Passed |
-| T3 | Submit a valid booking | Booking confirmation should appear and booking should be saved | To be recorded after testing | Passed |
+| T01 | Valid booking submission | Booking should submit successfully and display confirmation | Booking submission was tested and the result was captured in the evidence screenshot | Passed |
+| T02 | Empty form submission | All required fields should display individual validation errors and prevent submission | Validation errors appeared for the required fields | Passed |
+| T03 | Invalid phone and email | Invalid phone and email inputs should display validation errors and prevent submission | Separate validation errors appeared for the phone and email fields | Passed |
 
-### Evidence
+### Validation Evidence
 
-Add screenshots of the actual test results below:
+Screenshots captured during the validation tests are available in the `Screenshots` folder.
 
-### Evidence
-- **T1:** `t1_validation (1).png` – `t1_validation (4).png`
-- **T2:** `t2_validation (1).png` – `t2_validation (5).png`
-- **T3:** `t3_validation(1).png` – `t3_validation(3).png`
-
-The screenshots must be captured after executing the tests. Update the observed results and status based on actual evidence.
+- **T01:** Screenshot showing the booking submission result.
+- **T02:** Screenshots showing validation errors for empty required fields.
+- **T03:** Screenshot showing phone and email validation errors.
 
 ## 9. Limitations
 
@@ -132,20 +130,21 @@ The website includes:
 
 The SWYNEX Service Booking Website demonstrates the development of responsive service pages using supplied sample data.
 
-The project includes service data loading, booking functionality, basic user interface interactions, and validation testing.
+The project includes service data loading, booking functionality, user interface interactions, and booking form validation testing.
 
 The implementation is intended as an educational demonstration of frontend web development concepts.
 
 ## 12. Author and Submission
 
-Project Name: SWYNEX – Service Booking Website
+**Project Name:** SWYNEX – Service Booking Website
 
-Project Type: Responsive Web Development
+**Project Type:** Responsive Web Development
 
-Repository: https://github.com/tamilselvirenganathan0-eng/SWYNEX-Service-Booking-Website/tree/main
+**Repository:** https://github.com/tamilselvirenganathan0-eng/SWYNEX-Service-Booking-Website/tree/main
+
 Submission includes:
+
 - Website source files
 - CSV and JSON sample input files
 - README documentation
 - Validation test screenshots
-
