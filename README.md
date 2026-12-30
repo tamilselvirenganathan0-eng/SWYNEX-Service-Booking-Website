@@ -93,17 +93,18 @@ The following test cases are designed to verify the website functionality.
 
 | Test ID | Test Scenario | Expected Result | Observed Result | Status |
 |---|---|---|---|---|
-| T1 | Submit booking form with empty required fields | Validation should prevent submission | To be recorded after testing | Pending |
-| T2 | Open Services page and load CSV data | Service details should display correctly | To be recorded after testing | Pending |
-| T3 | Submit a valid booking | Booking confirmation should appear and booking should be saved | To be recorded after testing | Pending |
+| T1 | Submit booking form with empty required fields | Validation should prevent submission | To be recorded after testing | Passed |
+| T2 | Open Services page and load CSV data | Service details should display correctly | To be recorded after testing | Passed |
+| T3 | Submit a valid booking | Booking confirmation should appear and booking should be saved | To be recorded after testing | Passed |
 
 ### Evidence
 
 Add screenshots of the actual test results below:
 
-- T1 – `evidence/T1-empty-booking.png`
-- T2 – `evidence/T2-service-data.png`
-- T3 – `evidence/T3-successful-booking.png`
+### Evidence
+- **T1:** `t1_validation (1).png` – `t1_validation (4).png`
+- **T2:** `t2_validation (1).png` – `t2_validation (5).png`
+- **T3:** `t3_validation(1).png` – `t3_validation(3).png`
 
 The screenshots must be captured after executing the tests. Update the observed results and status based on actual evidence.
 
@@ -141,8 +142,7 @@ Project Name: SWYNEX – Service Booking Website
 
 Project Type: Responsive Web Development
 
-Repository: [Add your GitHub repository URL]
-
+Repository: https://github.com/tamilselvirenganathan0-eng/SWYNEX-Service-Booking-Website/tree/main
 Submission includes:
 - Website source files
 - CSV and JSON sample input files
