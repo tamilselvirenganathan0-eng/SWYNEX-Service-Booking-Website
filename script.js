@@ -1,5 +1,4 @@
 
-const DATA_CSV = "practice-data.csv";
 const DATA_JSON = "mock-input.json";
 
 let serviceRecords = [];
@@ -80,13 +79,19 @@ function serviceCard(record) {
 }
 
 async function loadCSV() {
-    const response = await fetch(DATA_CSV);
+    const response = await fetch("/api/services");
 
     if (!response.ok) {
-        throw new Error("Could not load practice-data.csv");
+        throw new Error("Could not load services from mock API.");
     }
 
-    return parseCSV(await response.text());
+    const result = await response.json();
+
+    if (!result.success || !Array.isArray(result.data)) {
+        throw new Error("Invalid service API response.");
+    }
+
+    return result.data;
 }
 
 async function loadJSON() {
@@ -106,17 +111,25 @@ async function loadServiceData() {
     const mockList = document.getElementById("mock-data-list");
     const selection = document.getElementById("service-selection");
 
+    if (serviceList) {
+        serviceList.innerHTML = '<p class="empty-state">Loading services from API...</p>';
+    }
+
+    if (mockList) {
+        mockList.innerHTML = '<p class="empty-state">Loading mock input records...</p>';
+    }
+
     try {
-        const [csvRecords, jsonRecords] = await Promise.all([
+        const [apiRecords, jsonRecords] = await Promise.all([
             loadCSV(),
             loadJSON()
         ]);
 
-        serviceRecords = csvRecords;
+        serviceRecords = apiRecords;
 
         if (serviceList) {
-            serviceList.innerHTML = csvRecords.length
-                ? csvRecords.map(serviceCard).join("")
+            serviceList.innerHTML = apiRecords.length
+                ? apiRecords.map(serviceCard).join("")
                 : '<p class="empty-state">No service records found.</p>';
         }
 
@@ -129,7 +142,7 @@ async function loadServiceData() {
         if (selection) {
             selection.innerHTML =
                 '<option value="">Select a Service</option>' +
-                csvRecords.map((record, index) => `
+                apiRecords.map((record, index) => `
                     <option value="${index}">
                         ${escapeHTML(record.name)} — ₹${escapeHTML(record.price)}
                     </option>
@@ -141,7 +154,7 @@ async function loadServiceData() {
     } catch (error) {
         if (serviceList) {
             serviceList.innerHTML =
-                '<p class="empty-state">Unable to load service data. Check the CSV file and local server.</p>';
+                `<p class="empty-state">${escapeHTML(error.message)}</p>`;
         }
 
         if (mockList) {
@@ -395,7 +408,7 @@ function setupBookingForm() {
         });
     });
 
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
         event.preventDefault();
 
         if (message) {
@@ -414,23 +427,63 @@ function setupBookingForm() {
         const selected = serviceRecords[Number(serviceInput.value)];
 
         const booking = {
-            bookingId: "SWX-" + Date.now(),
-            name: document.getElementById("customer-name").value.trim(),
-            email: document.getElementById("customer-email").value.trim(),
-            phone: document.getElementById("customer-phone").value.trim(),
-            serviceName: selected.name,
+            customerName: document.getElementById("customer-name").value.trim(),
+            customerEmail: document.getElementById("customer-email").value.trim(),
+            customerPhone: document.getElementById("customer-phone").value.trim(),
             serviceId: selected.service_id,
             date: dateInput.value,
             time: document.getElementById("time-slot").value,
-            price: selected.price,
-            requests: document.getElementById("special-requests")?.value.trim() || ""
+            specialRequests: document.getElementById("special-requests")?.value.trim() || ""
         };
 
-        try {
-            const bookings = readBookings();
-            bookings.push(booking);
+        const submitButton = form.querySelector('[type="submit"]');
+        const originalText = submitButton?.textContent;
 
-            localStorage.setItem("swynexBookings", JSON.stringify(bookings));
+        try {
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Submitting...";
+            }
+
+            if (message) {
+                message.textContent = "Submitting your booking...";
+                message.style.color = "#2563eb";
+            }
+
+            const response = await fetch("/api/bookings", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(booking)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Booking submission failed.");
+            }
+
+            const savedBooking = {
+                bookingId: result.data.bookingId,
+                name: result.data.customerName,
+                email: result.data.customerEmail,
+                phone: result.data.customerPhone,
+                serviceName: result.data.serviceName,
+                serviceId: result.data.serviceId,
+                date: result.data.date,
+                time: result.data.time,
+                price: result.data.price,
+                requests: result.data.specialRequests || ""
+            };
+
+            const existingBookings = readBookings();
+            existingBookings.push(savedBooking);
+
+            localStorage.setItem(
+                "swynexBookings",
+                JSON.stringify(existingBookings)
+            );
 
             form.reset();
             updateTimeSlots();
@@ -441,15 +494,22 @@ function setupBookingForm() {
 
             if (message) {
                 message.textContent =
-                    "Booking saved successfully. Open My Bookings to view it.";
+                    `Booking successful! Your Booking ID is ${savedBooking.bookingId}.`;
                 message.style.color = "#15803d";
             }
 
-        } catch {
+            renderBookings();
+
+        } catch (error) {
             if (message) {
                 message.textContent =
-                    "Unable to save booking. Please try again.";
+                    error.message || "Unable to submit booking. Please try again.";
                 message.style.color = "#dc2626";
+            }
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = originalText;
             }
         }
     });
