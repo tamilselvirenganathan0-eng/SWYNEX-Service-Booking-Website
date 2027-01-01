@@ -1,23 +1,35 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View and manage your service booking history with SWYNEX.">
+    <meta name="theme-color" content="#ffffff">
     <title>My Bookings | SWYNEX</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="SWYNEX Home">
         <img src="logo.png.png" alt="SWYNEX Logo">
     </a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav">
+
+    <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        aria-controls="primary-navigation">
+        ☰
+    </button>
+
+    <nav class="main-nav" id="primary-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="services.html">Services</a>
         <a href="booking.html">Book Now</a>
-        <a href="my-bookings.html">My Bookings</a>
+        <a href="my-bookings.html" aria-current="page">My Bookings</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
         <a class="nav-login" href="login.html">Login</a>
@@ -31,23 +43,35 @@
         <p>View and manage your service bookings in one place.</p>
     </section>
 
-    <section class="content-section">
+    <section class="content-section" aria-label="Booking history">
+
         <div class="section-heading">
             <div>
                 <p class="eyebrow">BOOKING HISTORY</p>
                 <h2>Your Service Bookings</h2>
             </div>
+
             <a class="btn" href="booking.html">Book a Service</a>
         </div>
 
-        <div class="booking-grid" id="booking-list">
-            <p class="empty-state">Your booking details will appear here after confirming a service booking.</p>
+        <div
+            class="booking-grid"
+            id="booking-list"
+            aria-live="polite"
+            aria-atomic="false">
+
+            <p class="empty-state">
+                Your booking details will appear here after confirming a service booking.
+            </p>
+
         </div>
+
     </section>
 </main>
 
 <footer class="site-footer">
     <div class="footer-content">
+
         <div class="footer-brand">
             <h2>SWYNEX</h2>
             <p>Your Trusted Service Booking Platform.</p>
@@ -65,9 +89,18 @@
 
         <div class="footer-contact">
             <h3>Contact Us</h3>
-            <p><span>Email</span><a href="mailto:contact@swynex.com">contact@swynex.com</a></p>
-            <p><span>Phone</span><a href="tel:+919876543210">+91 98765 43210</a></p>
-            <p><span>Address</span><span>Madurai, Tamil Nadu, India</span></p>
+            <p>
+                <span>Email</span>
+                <a href="mailto:contact@swynex.com">contact@swynex.com</a>
+            </p>
+            <p>
+                <span>Phone</span>
+                <a href="tel:+919876543210">+91 98765 43210</a>
+            </p>
+            <p>
+                <span>Address</span>
+                <span>Madurai, Tamil Nadu, India</span>
+            </p>
         </div>
 
         <div class="footer-social">
@@ -76,9 +109,12 @@
             <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
             <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
+
     </div>
 
-    <div class="footer-bottom">© 2026 SWYNEX. All Rights Reserved.</div>
+    <div class="footer-bottom">
+        © 2027 SWYNEX. All Rights Reserved.
+    </div>
 </footer>
 
 <script src="script.js"></script>

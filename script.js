@@ -59,7 +59,7 @@ function parseCSV(text) {
         Object.fromEntries(
             headers.map((header, index) => [
                 header,
-                (values[index] || "").trim()
+                (values[index] ?? "").trim()
             ])
         )
     );
@@ -82,7 +82,7 @@ async function loadCSV() {
     const response = await fetch("/api/services");
 
     if (!response.ok) {
-        throw new Error("Could not load services from mock API.");
+        throw new Error("Could not load services from the API.");
     }
 
     const result = await response.json();
@@ -98,12 +98,18 @@ async function loadJSON() {
     const response = await fetch(DATA_JSON);
 
     if (!response.ok) {
-        throw new Error("Could not load mock-input.json");
+        throw new Error("Could not load mock-input.json.");
     }
 
     const data = await response.json();
 
-    return Array.isArray(data) ? data : data.records || data.services || [];
+    if (Array.isArray(data)) return data;
+
+    if (data && Array.isArray(data.records)) return data.records;
+
+    if (data && Array.isArray(data.services)) return data.services;
+
+    throw new Error("Invalid mock JSON format.");
 }
 
 async function loadServiceData() {
@@ -112,61 +118,66 @@ async function loadServiceData() {
     const selection = document.getElementById("service-selection");
 
     if (serviceList) {
-        serviceList.innerHTML = '<p class="empty-state">Loading services from API...</p>';
+        serviceList.innerHTML =
+            '<p class="empty-state">Loading services from API...</p>';
     }
 
     if (mockList) {
-        mockList.innerHTML = '<p class="empty-state">Loading mock input records...</p>';
+        mockList.innerHTML =
+            '<p class="empty-state">Loading mock input records...</p>';
     }
 
-    try {
-        const [apiRecords, jsonRecords] = await Promise.all([
-            loadCSV(),
-            loadJSON()
-        ]);
+    const [apiResult, jsonResult] = await Promise.allSettled([
+        loadCSV(),
+        loadJSON()
+    ]);
 
-        serviceRecords = apiRecords;
+    if (apiResult.status === "fulfilled") {
+        serviceRecords = apiResult.value;
+    } else {
+        serviceRecords = [];
+    }
 
-        if (serviceList) {
-            serviceList.innerHTML = apiRecords.length
-                ? apiRecords.map(serviceCard).join("")
+    if (serviceList) {
+        if (apiResult.status === "fulfilled") {
+            serviceList.innerHTML = serviceRecords.length
+                ? serviceRecords.map(serviceCard).join("")
                 : '<p class="empty-state">No service records found.</p>';
+        } else {
+            serviceList.innerHTML =
+                `<p class="empty-state">${escapeHTML(apiResult.reason.message)}</p>`;
         }
+    }
 
-        if (mockList) {
-            mockList.innerHTML = jsonRecords.length
-                ? jsonRecords.map(serviceCard).join("")
+    if (mockList) {
+        if (jsonResult.status === "fulfilled") {
+            const records = jsonResult.value;
+
+            mockList.innerHTML = records.length
+                ? records.map(serviceCard).join("")
                 : '<p class="empty-state">No mock input records found.</p>';
+        } else {
+            mockList.innerHTML =
+                `<p class="empty-state">${escapeHTML(jsonResult.reason.message)}</p>`;
         }
+    }
 
-        if (selection) {
+    if (selection) {
+        if (serviceRecords.length) {
             selection.innerHTML =
                 '<option value="">Select a Service</option>' +
-                apiRecords.map((record, index) => `
+                serviceRecords.map((record, index) => `
                     <option value="${index}">
                         ${escapeHTML(record.name)} — ₹${escapeHTML(record.price)}
                     </option>
                 `).join("");
-        }
-
-        updateTimeSlots();
-
-    } catch (error) {
-        if (serviceList) {
-            serviceList.innerHTML =
-                `<p class="empty-state">${escapeHTML(error.message)}</p>`;
-        }
-
-        if (mockList) {
-            mockList.innerHTML =
-                '<p class="empty-state">Unable to load mock input data. Check the JSON file.</p>';
-        }
-
-        if (selection) {
+        } else {
             selection.innerHTML =
                 '<option value="">Service data unavailable</option>';
         }
     }
+
+    updateTimeSlots();
 }
 
 function updateTimeSlots() {
@@ -183,9 +194,17 @@ function updateTimeSlots() {
         return;
     }
 
+    const slot = String(record.available_slot ?? "").trim();
+
+    if (!slot) {
+        slotSelect.innerHTML =
+            '<option value="">No available slot</option>';
+        return;
+    }
+
     slotSelect.innerHTML = `
-        <option value="${escapeHTML(record.available_slot)}">
-            ${escapeHTML(record.available_slot)}
+        <option value="${escapeHTML(slot)}">
+            ${escapeHTML(slot)}
         </option>
     `;
 }
@@ -194,6 +213,9 @@ function showFieldError(input, message) {
     if (!input) return;
 
     const group = input.closest(".form-group") || input.parentElement;
+
+    if (!group) return;
+
     let error = group.querySelector(".field-error");
 
     if (!error) {
@@ -219,6 +241,9 @@ function clearFieldError(input) {
     if (!input) return;
 
     const group = input.closest(".form-group") || input.parentElement;
+
+    if (!group) return;
+
     const error = group.querySelector(".field-error");
 
     if (error) error.remove();
@@ -238,6 +263,10 @@ function validateBookingForm() {
         date: document.getElementById("booking-date"),
         time: document.getElementById("time-slot")
     };
+
+    if (Object.values(fields).some(field => !field)) {
+        return false;
+    }
 
     let valid = true;
 
@@ -274,7 +303,9 @@ function validateBookingForm() {
         valid = false;
     }
 
-    if (!service || !serviceRecords[Number(service)]) {
+    const selectedRecord = serviceRecords[Number(service)];
+
+    if (!service || !selectedRecord) {
         showFieldError(fields.service, "Please select a valid service.");
         valid = false;
     }
@@ -283,8 +314,9 @@ function validateBookingForm() {
         showFieldError(fields.date, "Please select a booking date.");
         valid = false;
     } else {
-        const selectedDate = new Date(date + "T00:00:00");
+        const selectedDate = new Date(`${date}T00:00:00`);
         const today = new Date();
+
         today.setHours(0, 0, 0, 0);
 
         if (Number.isNaN(selectedDate.getTime())) {
@@ -299,16 +331,114 @@ function validateBookingForm() {
     if (!time) {
         showFieldError(fields.time, "Please select an available time slot.");
         valid = false;
+    } else if (
+        selectedRecord &&
+        time !== String(selectedRecord.available_slot ?? "").trim()
+    ) {
+        showFieldError(fields.time, "Please select a valid available time slot.");
+        valid = false;
     }
 
     return valid;
 }
 
+function validateSingleField(input) {
+    if (!input) return;
+
+    const value = input.value.trim();
+    let error = "";
+
+    switch (input.id) {
+        case "customer-name":
+            if (!value) {
+                error = "Please enter your name.";
+            } else if (value.length < 2) {
+                error = "Name must contain at least 2 characters.";
+            }
+            break;
+
+        case "customer-email":
+            if (!value) {
+                error = "Please enter your email address.";
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                error = "Please enter a valid email address.";
+            }
+            break;
+
+        case "customer-phone":
+            if (!value) {
+                error = "Please enter your phone number.";
+            } else if (!/^\d{10}$/.test(value)) {
+                error = "Enter a valid 10-digit phone number.";
+            }
+            break;
+
+        case "service-selection":
+            if (!value || !serviceRecords[Number(value)]) {
+                error = "Please select a valid service.";
+            }
+            break;
+
+        case "booking-date":
+            if (!value) {
+                error = "Please select a booking date.";
+            } else {
+                const selectedDate = new Date(`${value}T00:00:00`);
+                const today = new Date();
+
+                today.setHours(0, 0, 0, 0);
+
+                if (Number.isNaN(selectedDate.getTime())) {
+                    error = "Please enter a valid date.";
+                } else if (selectedDate < today) {
+                    error = "Past dates are not allowed.";
+                }
+            }
+            break;
+
+        case "time-slot": {
+            const selection = document.getElementById("service-selection");
+            const selectedRecord = selection
+                ? serviceRecords[Number(selection.value)]
+                : null;
+
+            if (!value) {
+                error = "Please select an available time slot.";
+            } else if (
+                selectedRecord &&
+                value !== String(selectedRecord.available_slot ?? "").trim()
+            ) {
+                error = "Please select a valid available time slot.";
+            }
+            break;
+        }
+    }
+
+    if (error) {
+        showFieldError(input, error);
+    } else {
+        clearFieldError(input);
+    }
+}
+
 function readBookings() {
     try {
-        return JSON.parse(localStorage.getItem("swynexBookings") || "[]");
+        const bookings = JSON.parse(
+            localStorage.getItem("swynexBookings") || "[]"
+        );
+
+        return Array.isArray(bookings) ? bookings : [];
     } catch {
         return [];
+    }
+}
+
+function saveBookings(bookings) {
+    try {
+        localStorage.setItem("swynexBookings", JSON.stringify(bookings));
+        return true;
+    } catch {
+        return false;
     }
 }
 
@@ -339,7 +469,12 @@ function renderBookings() {
             <p><strong>Time:</strong> ${escapeHTML(booking.time)}</p>
             <p><strong>Price:</strong> ₹${escapeHTML(booking.price)}</p>
             <p><strong>Status:</strong> Confirmed (Demo)</p>
-            <button class="btn cancel-booking" type="button" data-index="${index}">
+            <button
+                class="btn cancel-booking"
+                type="button"
+                data-index="${index}"
+                aria-label="Remove booking ${escapeHTML(booking.bookingId)} from this browser"
+            >
                 Remove Booking
             </button>
         </article>
@@ -347,11 +482,20 @@ function renderBookings() {
 
     container.querySelectorAll(".cancel-booking").forEach(button => {
         button.addEventListener("click", () => {
+            const index = Number(button.dataset.index);
             const current = readBookings();
-            current.splice(Number(button.dataset.index), 1);
 
-            localStorage.setItem("swynexBookings", JSON.stringify(current));
-            renderBookings();
+            if (!Number.isInteger(index) || index < 0 || index >= current.length) {
+                return;
+            }
+
+            current.splice(index, 1);
+
+            if (saveBookings(current)) {
+                renderBookings();
+            } else {
+                alert("Unable to update booking history in this browser.");
+            }
         });
     });
 }
@@ -365,6 +509,7 @@ function setupBookingForm() {
 
     const dateInput = document.getElementById("booking-date");
     const serviceInput = document.getElementById("service-selection");
+    const timeInput = document.getElementById("time-slot");
     const message = document.getElementById("booking-message");
 
     if (dateInput) {
@@ -381,7 +526,7 @@ function setupBookingForm() {
         serviceInput.addEventListener("change", () => {
             updateTimeSlots();
             clearFieldError(serviceInput);
-            clearFieldError(document.getElementById("time-slot"));
+            clearFieldError(timeInput);
         });
     }
 
@@ -432,12 +577,13 @@ function setupBookingForm() {
             customerPhone: document.getElementById("customer-phone").value.trim(),
             serviceId: selected.service_id,
             date: dateInput.value,
-            time: document.getElementById("time-slot").value,
-            specialRequests: document.getElementById("special-requests")?.value.trim() || ""
+            time: timeInput.value,
+            specialRequests:
+                document.getElementById("special-requests")?.value.trim() || ""
         };
 
         const submitButton = form.querySelector('[type="submit"]');
-        const originalText = submitButton?.textContent;
+        const originalText = submitButton?.textContent ?? "Submit Booking";
 
         try {
             if (submitButton) {
@@ -458,9 +604,15 @@ function setupBookingForm() {
                 body: JSON.stringify(booking)
             });
 
-            const result = await response.json();
+            let result;
 
-            if (!response.ok || !result.success) {
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error("The server returned an invalid response.");
+            }
+
+            if (!response.ok || !result.success || !result.data) {
                 throw new Error(result.message || "Booking submission failed.");
             }
 
@@ -480,10 +632,7 @@ function setupBookingForm() {
             const existingBookings = readBookings();
             existingBookings.push(savedBooking);
 
-            localStorage.setItem(
-                "swynexBookings",
-                JSON.stringify(existingBookings)
-            );
+            const locallySaved = saveBookings(existingBookings);
 
             form.reset();
             updateTimeSlots();
@@ -493,9 +642,11 @@ function setupBookingForm() {
             });
 
             if (message) {
-                message.textContent =
-                    `Booking successful! Your Booking ID is ${savedBooking.bookingId}.`;
-                message.style.color = "#15803d";
+                message.textContent = locallySaved
+                    ? `Booking successful! Your Booking ID is ${savedBooking.bookingId}.`
+                    : `Booking successful! Your Booking ID is ${savedBooking.bookingId}. Booking history could not be saved in this browser.`;
+
+                message.style.color = locallySaved ? "#15803d" : "#b45309";
             }
 
             renderBookings();
@@ -504,6 +655,7 @@ function setupBookingForm() {
             if (message) {
                 message.textContent =
                     error.message || "Unable to submit booking. Please try again.";
+
                 message.style.color = "#dc2626";
             }
         } finally {
@@ -515,78 +667,24 @@ function setupBookingForm() {
     });
 }
 
-function validateSingleField(input) {
-    if (!input) return;
-
-    const value = input.value.trim();
-    let error = "";
-
-    switch (input.id) {
-        case "customer-name":
-            if (!value) error = "Please enter your name.";
-            else if (value.length < 2) error = "Name must contain at least 2 characters.";
-            break;
-
-        case "customer-email":
-            if (!value) error = "Please enter your email address.";
-            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                error = "Please enter a valid email address.";
-            }
-            break;
-
-        case "customer-phone":
-            if (!value) error = "Please enter your phone number.";
-            else if (!/^\d{10}$/.test(value)) {
-                error = "Enter a valid 10-digit phone number.";
-            }
-            break;
-
-        case "service-selection":
-            if (!value || !serviceRecords[Number(value)]) {
-                error = "Please select a valid service.";
-            }
-            break;
-
-        case "booking-date":
-            if (!value) {
-                error = "Please select a booking date.";
-            } else {
-                const selectedDate = new Date(value + "T00:00:00");
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-
-                if (Number.isNaN(selectedDate.getTime())) {
-                    error = "Please enter a valid date.";
-                } else if (selectedDate < today) {
-                    error = "Past dates are not allowed.";
-                }
-            }
-            break;
-
-        case "time-slot":
-            if (!value) error = "Please select an available time slot.";
-            break;
-    }
-
-    if (error) {
-        showFieldError(input, error);
-    } else {
-        clearFieldError(input);
-    }
-}
-
 function setupContactForm() {
     const form = document.getElementById("contact-form");
 
     if (!form) return;
+
+    const status = document.getElementById("contact-message-status");
 
     form.addEventListener("submit", event => {
         event.preventDefault();
 
         if (!form.reportValidity()) return;
 
-        document.getElementById("contact-message-status").textContent =
-            "Thank you! Your message has been recorded for this demo.";
+        if (status) {
+            status.textContent =
+                "Thank you! Your message has been recorded for this demo.";
+
+            status.style.color = "#15803d";
+        }
 
         form.reset();
     });
@@ -600,31 +698,54 @@ function setupSignupForm() {
     form.addEventListener("submit", event => {
         event.preventDefault();
 
-        const password = document.getElementById("signup-password").value;
-        const confirm = document.getElementById("confirm-password").value;
+        const passwordInput = document.getElementById("signup-password");
+        const confirmInput = document.getElementById("confirm-password");
         const message = document.getElementById("signup-message");
-
-        if (password !== confirm) {
-            message.textContent =
-                "Password and Confirm Password must match.";
-
-            document.getElementById("confirm-password").focus();
-            return;
-        }
 
         if (!form.reportValidity()) return;
 
-        localStorage.setItem("swynexDemoUser", JSON.stringify({
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+
+        if (password !== confirm) {
+            if (message) {
+                message.textContent =
+                    "Password and Confirm Password must match.";
+
+                message.style.color = "#dc2626";
+            }
+
+            confirmInput.focus();
+            return;
+        }
+
+        const user = {
             name: document.getElementById("signup-name").value.trim(),
             email: document.getElementById("signup-email").value.trim(),
             phone: document.getElementById("signup-phone").value.trim(),
-            password: password
-        }));
+            password
+        };
 
-        message.textContent =
-            "Demo account created. You can now login.";
+        try {
+            localStorage.setItem("swynexDemoUser", JSON.stringify(user));
 
-        form.reset();
+            if (message) {
+                message.textContent =
+                    "Demo account created. You can now login.";
+
+                message.style.color = "#15803d";
+            }
+
+            form.reset();
+
+        } catch {
+            if (message) {
+                message.textContent =
+                    "Unable to create the demo account in this browser.";
+
+                message.style.color = "#dc2626";
+            }
+        }
     });
 }
 
@@ -653,11 +774,19 @@ function setupLoginForm() {
         const message = document.getElementById("login-message");
 
         if (user && user.email === email && user.password === password) {
-            message.textContent =
-                `Welcome, ${user.name}! Demo login successful.`;
+            if (message) {
+                message.textContent =
+                    `Welcome, ${user.name}! Demo login successful.`;
+
+                message.style.color = "#15803d";
+            }
         } else {
-            message.textContent =
-                "Demo login details not found. Create an account first.";
+            if (message) {
+                message.textContent =
+                    "Demo login details not found. Create an account first.";
+
+                message.style.color = "#dc2626";
+            }
         }
     });
 }
@@ -670,7 +799,15 @@ function setupNavigation() {
 
     toggle.addEventListener("click", () => {
         const open = nav.classList.toggle("open");
+
         toggle.setAttribute("aria-expanded", String(open));
+    });
+
+    nav.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            nav.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        });
     });
 }
 
@@ -683,5 +820,3 @@ document.addEventListener("DOMContentLoaded", () => {
     setupSignupForm();
     setupLoginForm();
 });
-
-

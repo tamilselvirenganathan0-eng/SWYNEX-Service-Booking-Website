@@ -1,26 +1,38 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login to your SWYNEX demo account to access the service booking platform.">
+    <meta name="theme-color" content="#ffffff">
     <title>Login | SWYNEX</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="SWYNEX Home">
         <img src="logo.png.png" alt="SWYNEX Logo">
     </a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav">
+
+    <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        aria-controls="primary-navigation">
+        ☰
+    </button>
+
+    <nav class="main-nav" id="primary-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="services.html">Services</a>
         <a href="booking.html">Book Now</a>
         <a href="my-bookings.html">My Bookings</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
-        <a class="nav-login" href="login.html">Login</a>
+        <a class="nav-login" href="login.html" aria-current="page">Login</a>
     </nav>
 </header>
 
@@ -31,32 +43,55 @@
         <p>Sign in to continue to SWYNEX.</p>
     </section>
 
-    <section class="form-section">
+    <section class="form-section" aria-label="User login">
         <form class="form-card narrow-card" id="login-form">
+
             <div class="form-group">
                 <label for="login-email">Email Address</label>
-                <input type="email" id="login-email" required>
+                <input
+                    type="email"
+                    id="login-email"
+                    name="email"
+                    autocomplete="username"
+                    maxlength="100"
+                    placeholder="Enter your email address"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="login-password">Password</label>
-                <input type="password" id="login-password" minlength="6" required>
+                <input
+                    type="password"
+                    id="login-password"
+                    name="password"
+                    autocomplete="current-password"
+                    minlength="6"
+                    maxlength="64"
+                    placeholder="Enter your password"
+                    required>
             </div>
 
             <button class="btn" type="submit">Login</button>
 
-            <p class="form-message" id="login-message" aria-live="polite"></p>
+            <p
+                class="form-message"
+                id="login-message"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"></p>
 
             <p class="form-footnote">
                 New to SWYNEX?
                 <a href="signup.html">Create an account</a>
             </p>
+
         </form>
     </section>
 </main>
 
 <footer class="site-footer">
     <div class="footer-content">
+
         <div class="footer-brand">
             <h2>SWYNEX</h2>
             <p>Your Trusted Service Booking Platform.</p>
@@ -74,9 +109,18 @@
 
         <div class="footer-contact">
             <h3>Contact Us</h3>
-            <p><span>Email</span><a href="mailto:contact@swynex.com">contact@swynex.com</a></p>
-            <p><span>Phone</span><a href="tel:+919876543210">+91 98765 43210</a></p>
-            <p><span>Address</span><span>Madurai, Tamil Nadu, India</span></p>
+            <p>
+                <span>Email</span>
+                <a href="mailto:contact@swynex.com">contact@swynex.com</a>
+            </p>
+            <p>
+                <span>Phone</span>
+                <a href="tel:+919876543210">+91 98765 43210</a>
+            </p>
+            <p>
+                <span>Address</span>
+                <span>Madurai, Tamil Nadu, India</span>
+            </p>
         </div>
 
         <div class="footer-social">
@@ -85,9 +129,12 @@
             <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
             <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
+
     </div>
 
-    <div class="footer-bottom">© 2026 SWYNEX. All Rights Reserved.</div>
+    <div class="footer-bottom">
+        © 2027 SWYNEX. All Rights Reserved.
+    </div>
 </footer>
 
 <script src="script.js"></script>

@@ -1,25 +1,37 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contact SWYNEX for service booking assistance, enquiries and customer support.">
+    <meta name="theme-color" content="#ffffff">
     <title>Contact Us | SWYNEX</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="SWYNEX Home">
         <img src="logo.png.png" alt="SWYNEX Logo">
     </a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav">
+
+    <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        aria-controls="primary-navigation">
+        ☰
+    </button>
+
+    <nav class="main-nav" id="primary-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="services.html">Services</a>
         <a href="booking.html">Book Now</a>
         <a href="my-bookings.html">My Bookings</a>
         <a href="about.html">About</a>
-        <a href="contact.html">Contact</a>
+        <a href="contact.html" aria-current="page">Contact</a>
         <a class="nav-login" href="login.html">Login</a>
     </nav>
 </header>
@@ -31,11 +43,15 @@
         <p>Have questions or need assistance? Get in touch with the SWYNEX team.</p>
     </section>
 
-    <section class="contact-layout">
+    <section class="contact-layout" aria-label="Contact information and enquiry form">
+
         <div class="contact-panel">
             <p class="eyebrow">CONTACT INFORMATION</p>
             <h2>Let's Talk</h2>
-            <p>Reach out using the sample contact details below. Replace them with official business details before publishing.</p>
+            <p>
+                Reach out using the sample contact details below.
+                Replace them with official business details before publishing.
+            </p>
 
             <div class="contact-detail">
                 <span>Email</span>
@@ -58,32 +74,69 @@
 
             <div class="form-group">
                 <label for="contact-name">Full Name</label>
-                <input type="text" id="contact-name" name="name" minlength="2" required>
+                <input
+                    type="text"
+                    id="contact-name"
+                    name="name"
+                    autocomplete="name"
+                    minlength="2"
+                    maxlength="60"
+                    placeholder="Enter your full name"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="contact-email">Email Address</label>
-                <input type="email" id="contact-email" name="email" required>
+                <input
+                    type="email"
+                    id="contact-email"
+                    name="email"
+                    autocomplete="email"
+                    maxlength="100"
+                    placeholder="Enter your email address"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="contact-subject">Subject</label>
-                <input type="text" id="contact-subject" name="subject" required>
+                <input
+                    type="text"
+                    id="contact-subject"
+                    name="subject"
+                    minlength="3"
+                    maxlength="100"
+                    placeholder="Enter the subject"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="contact-message">Your Message</label>
-                <textarea id="contact-message" name="message" rows="5" required></textarea>
+                <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="5"
+                    minlength="10"
+                    maxlength="1000"
+                    placeholder="Write your message here..."
+                    required></textarea>
             </div>
 
             <button class="btn" type="submit">Send Message</button>
-            <p class="form-message" id="contact-message-status" aria-live="polite"></p>
+
+            <p
+                class="form-message"
+                id="contact-message-status"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"></p>
         </form>
+
     </section>
 </main>
 
 <footer class="site-footer">
     <div class="footer-content">
+
         <div class="footer-brand">
             <h2>SWYNEX</h2>
             <p>Your Trusted Service Booking Platform.</p>
@@ -101,9 +154,18 @@
 
         <div class="footer-contact">
             <h3>Contact Us</h3>
-            <p><span>Email</span><a href="mailto:contact@swynex.com">contact@swynex.com</a></p>
-            <p><span>Phone</span><a href="tel:+919876543210">+91 98765 43210</a></p>
-            <p><span>Address</span><span>Madurai, Tamil Nadu, India</span></p>
+            <p>
+                <span>Email</span>
+                <a href="mailto:contact@swynex.com">contact@swynex.com</a>
+            </p>
+            <p>
+                <span>Phone</span>
+                <a href="tel:+919876543210">+91 98765 43210</a>
+            </p>
+            <p>
+                <span>Address</span>
+                <span>Madurai, Tamil Nadu, India</span>
+            </p>
         </div>
 
         <div class="footer-social">
@@ -112,9 +174,12 @@
             <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
             <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
+
     </div>
 
-    <div class="footer-bottom">© 2026 SWYNEX. All Rights Reserved.</div>
+    <div class="footer-bottom">
+        © 2027 SWYNEX. All Rights Reserved.
+    </div>
 </footer>
 
 <script src="script.js"></script>

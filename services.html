@@ -1,22 +1,33 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explore SWYNEX services.">
-    <title>Services | SWYNEX</title>
+    <meta name="description" content="Explore SWYNEX service listings, pricing, duration and available booking time slots.">
+    <meta name="theme-color" content="#ffffff">
+    <title>Our Services | SWYNEX</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="SWYNEX Home">
         <img src="logo.png.png" alt="SWYNEX Logo">
     </a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav">
+
+    <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        aria-controls="primary-navigation">
+        ☰
+    </button>
+
+    <nav class="main-nav" id="primary-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
-        <a href="services.html">Services</a>
+        <a href="services.html" aria-current="page">Services</a>
         <a href="booking.html">Book Now</a>
         <a href="my-bookings.html">My Bookings</a>
         <a href="about.html">About</a>
@@ -32,37 +43,52 @@
         <p>Explore service details, pricing, duration, and available time slots.</p>
     </section>
 
-    <section class="content-section">
+    <section class="content-section" aria-labelledby="available-services-heading">
         <div class="section-heading">
             <div>
                 <p class="eyebrow">SERVICE CATALOGUE</p>
-                <h2>Available Services</h2>
+                <h2 id="available-services-heading">Available Services</h2>
             </div>
+
             <span class="data-note">Loaded from practice-data.csv</span>
         </div>
 
-        <div class="service-grid" id="service-list">
+        <div
+            class="service-grid"
+            id="service-list"
+            aria-live="polite"
+            aria-atomic="false">
+
             <p class="loading-message">Loading service records...</p>
+
         </div>
     </section>
 
-    <section class="content-section alternate">
+    <section class="content-section alternate" aria-labelledby="mock-data-heading">
         <div class="section-heading">
             <div>
                 <p class="eyebrow">REFERENCE DATA</p>
-                <h2>Mock Input Data</h2>
+                <h2 id="mock-data-heading">Mock Input Data</h2>
             </div>
+
             <span class="data-note">Loaded from mock-input.json</span>
         </div>
 
-        <div class="service-grid" id="mock-data-list">
+        <div
+            class="service-grid"
+            id="mock-data-list"
+            aria-live="polite"
+            aria-atomic="false">
+
             <p class="loading-message">Loading mock input records...</p>
+
         </div>
     </section>
 </main>
 
 <footer class="site-footer">
     <div class="footer-content">
+
         <div class="footer-brand">
             <h2>SWYNEX</h2>
             <p>Your Trusted Service Booking Platform.</p>
@@ -80,9 +106,18 @@
 
         <div class="footer-contact">
             <h3>Contact Us</h3>
-            <p><span>Email</span><a href="mailto:contact@swynex.com">contact@swynex.com</a></p>
-            <p><span>Phone</span><a href="tel:+919876543210">+91 98765 43210</a></p>
-            <p><span>Address</span><span>Madurai, Tamil Nadu, India</span></p>
+            <p>
+                <span>Email</span>
+                <a href="mailto:contact@swynex.com">contact@swynex.com</a>
+            </p>
+            <p>
+                <span>Phone</span>
+                <a href="tel:+919876543210">+91 98765 43210</a>
+            </p>
+            <p>
+                <span>Address</span>
+                <span>Madurai, Tamil Nadu, India</span>
+            </p>
         </div>
 
         <div class="footer-social">
@@ -91,9 +126,12 @@
             <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
             <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
+
     </div>
 
-    <div class="footer-bottom">© 2026 SWYNEX. All Rights Reserved.</div>
+    <div class="footer-bottom">
+        © 2027 SWYNEX. All Rights Reserved.
+    </div>
 </footer>
 
 <script src="script.js"></script>

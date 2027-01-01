@@ -1,19 +1,31 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your SWYNEX demo account and explore the service booking platform.">
+    <meta name="theme-color" content="#ffffff">
     <title>Create Account | SWYNEX</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="SWYNEX Home">
         <img src="logo.png.png" alt="SWYNEX Logo">
     </a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav">
+
+    <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        aria-controls="primary-navigation">
+        ☰
+    </button>
+
+    <nav class="main-nav" id="primary-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="services.html">Services</a>
         <a href="booking.html">Book Now</a>
@@ -31,52 +43,106 @@
         <p>Create a demo account to try the website interface.</p>
     </section>
 
-    <section class="form-section">
+    <section class="form-section" aria-label="Account registration">
         <form class="form-card narrow-card" id="signup-form">
+
             <div class="form-group">
                 <label for="signup-name">Full Name</label>
-                <input type="text" id="signup-name" minlength="2" required>
+                <input
+                    type="text"
+                    id="signup-name"
+                    name="name"
+                    autocomplete="name"
+                    minlength="2"
+                    maxlength="60"
+                    placeholder="Enter your full name"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="signup-email">Email Address</label>
-                <input type="email" id="signup-email" required>
+                <input
+                    type="email"
+                    id="signup-email"
+                    name="email"
+                    autocomplete="email"
+                    maxlength="100"
+                    placeholder="example@email.com"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="signup-phone">Phone Number</label>
-                <input type="tel" id="signup-phone" pattern="[+]?[0-9 ]{10,15}" title="Enter a valid phone number" required>
+                <input
+                    type="tel"
+                    id="signup-phone"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    pattern="[+]?[0-9 ]{10,15}"
+                    minlength="10"
+                    maxlength="15"
+                    title="Enter a valid phone number containing 10 to 15 digits, spaces or an optional plus sign."
+                    placeholder="+91 98765 43210"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="signup-password">Password</label>
-                <input type="password" id="signup-password" minlength="6" required>
+                <input
+                    type="password"
+                    id="signup-password"
+                    name="password"
+                    autocomplete="new-password"
+                    minlength="6"
+                    maxlength="64"
+                    placeholder="Create a password"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="confirm-password">Confirm Password</label>
-                <input type="password" id="confirm-password" minlength="6" required>
+                <input
+                    type="password"
+                    id="confirm-password"
+                    name="confirmPassword"
+                    autocomplete="new-password"
+                    minlength="6"
+                    maxlength="64"
+                    placeholder="Re-enter your password"
+                    required>
             </div>
 
-            <label class="checkbox-row">
-                <input type="checkbox" id="terms-conditions" required>
+            <label class="checkbox-row" for="terms-conditions">
+                <input
+                    type="checkbox"
+                    id="terms-conditions"
+                    name="terms"
+                    required>
                 I agree to the Terms and Conditions
             </label>
 
             <button class="btn" type="submit">Create Account</button>
 
-            <p class="form-message" id="signup-message" aria-live="polite"></p>
+            <p
+                class="form-message"
+                id="signup-message"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"></p>
 
             <p class="form-footnote">
                 Already have an account?
                 <a href="login.html">Login</a>
             </p>
+
         </form>
     </section>
 </main>
 
 <footer class="site-footer">
     <div class="footer-content">
+
         <div class="footer-brand">
             <h2>SWYNEX</h2>
             <p>Your Trusted Service Booking Platform.</p>
@@ -94,9 +160,18 @@
 
         <div class="footer-contact">
             <h3>Contact Us</h3>
-            <p><span>Email</span><a href="mailto:contact@swynex.com">contact@swynex.com</a></p>
-            <p><span>Phone</span><a href="tel:+919876543210">+91 98765 43210</a></p>
-            <p><span>Address</span><span>Madurai, Tamil Nadu, India</span></p>
+            <p>
+                <span>Email</span>
+                <a href="mailto:contact@swynex.com">contact@swynex.com</a>
+            </p>
+            <p>
+                <span>Phone</span>
+                <a href="tel:+919876543210">+91 98765 43210</a>
+            </p>
+            <p>
+                <span>Address</span>
+                <span>Madurai, Tamil Nadu, India</span>
+            </p>
         </div>
 
         <div class="footer-social">
@@ -105,9 +180,12 @@
             <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
             <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
+
     </div>
 
-    <div class="footer-bottom">© 2026 SWYNEX. All Rights Reserved.</div>
+    <div class="footer-bottom">
+        © 2027 SWYNEX. All Rights Reserved.
+    </div>
 </footer>
 
 <script src="script.js"></script>
